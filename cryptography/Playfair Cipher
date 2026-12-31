@@ -1,0 +1,107 @@
+
+def generateMatrix(key):
+    key = key.upper().replace("J", "I")
+    alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ"
+    result = ""
+
+    for letter in key + alphabet:
+        if letter not in result:
+            result += letter
+
+    matrix = []
+    for i in range(0, 25, 5):
+        matrix.append(list(result[i:i+5]))
+
+    return matrix
+
+
+def findPosition(matrix, letter):
+    for i in range(5):
+        for j in range(5):
+            if matrix[i][j] == letter:
+                return i, j
+
+
+def prepareText(message):
+    message = message.upper().replace("J", "I")
+    message = ''.join(c for c in message if c.isalpha())
+
+    result = ""
+    i = 0
+
+    while i < len(message):
+        a = message[i]
+
+        if i + 1 == len(message):
+            b = 'X'
+            i += 1
+        elif message[i] == message[i+1]:
+            b = 'X'
+            i += 1
+        else:
+            b = message[i+1]
+            i += 2
+
+        result += a + b
+
+    return result
+
+
+def encryptMessage(message, key):
+    matrix = generateMatrix(key)
+    message = prepareText(message)
+    cipherText = ""
+
+    for i in range(0, len(message), 2):
+        a, b = message[i], message[i+1]
+        r1, c1 = findPosition(matrix, a)
+        r2, c2 = findPosition(matrix, b)
+
+        if r1 == r2:
+            cipherText += matrix[r1][(c1+1) % 5]
+            cipherText += matrix[r2][(c2+1) % 5]
+
+        elif c1 == c2:
+            cipherText += matrix[(r1+1) % 5][c1]
+            cipherText += matrix[(r2+1) % 5][c2]
+
+        else:
+            cipherText += matrix[r1][c2]
+            cipherText += matrix[r2][c1]
+
+    return cipherText
+
+
+def decryptMessage(cipherText, key):
+    matrix = generateMatrix(key)
+    plainText = ""
+
+    for i in range(0, len(cipherText), 2):
+        a, b = cipherText[i], cipherText[i+1]
+        r1, c1 = findPosition(matrix, a)
+        r2, c2 = findPosition(matrix, b)
+
+        if r1 == r2:
+            plainText += matrix[r1][(c1-1) % 5]
+            plainText += matrix[r2][(c2-1) % 5]
+
+        elif c1 == c2:
+            plainText += matrix[(r1-1) % 5][c1]
+            plainText += matrix[(r2-1) % 5][c2]
+
+        else:
+            plainText += matrix[r1][c2]
+            plainText += matrix[r2][c1]
+
+    return plainText
+
+print('=== Shaiju Maharjan ===')
+print('=== Playfair Cipher ===')
+message = input("Enter your message here: ")
+key = input("Enter your key here: ")
+
+cipherText = encryptMessage(message, key)
+print("Encrypted Message:", cipherText)
+
+plainText = decryptMessage(cipherText, key)
+print("Decrypted Message:", plainText)
