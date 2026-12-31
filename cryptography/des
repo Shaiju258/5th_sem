@@ -1,0 +1,182 @@
+
+# ===== Shaiju Maharjan =====
+# === Simplified DES Encryption and Decryption ===
+
+# Step 1: Permutation Tables and S-Boxes
+
+P10 = [3, 5, 2, 7, 4, 10, 1, 9, 8, 6]
+P8 = [6, 3, 7, 4, 8, 5, 10, 9]
+
+IP = [2, 6, 3, 1, 4, 8, 5, 7]
+IP_INV = [4, 1, 3, 5, 7, 2, 8, 6]
+
+EP = [4, 1, 2, 3, 2, 3, 4, 1]
+P4 = [2, 4, 3, 1]
+
+S0 = [
+    [1, 0, 3, 2],
+    [3, 2, 1, 0],
+    [0, 2, 1, 3],
+    [3, 1, 3, 2]
+]
+
+S1 = [
+    [0, 1, 2, 3],
+    [2, 0, 1, 3],
+    [3, 0, 1, 0],
+    [2, 1, 0, 3]
+]
+
+
+# Step 2: Basic Functions
+
+def permute(bits, table):
+    return ''.join(bits[i-1] for i in table)
+
+
+def shift(bits, n):
+    return bits[n:] + bits[:n]
+
+
+def xor(a, b):
+    return ''.join(
+        '1' if x != y else '0'
+        for x, y in zip(a, b)
+    )
+
+
+# Step 3: Key Generation
+
+def generate_keys(key):
+
+    p = permute(key, P10)
+
+    left = shift(p[:5], 1)
+    right = shift(p[5:], 1)
+
+    k1 = permute(left + right, P8)
+
+    left = shift(left, 2)
+    right = shift(right, 2)
+
+    k2 = permute(left + right, P8)
+
+    print("\n--- KEY GENERATION ---")
+    print("After P10:", p)
+    print("Round Key K1:", k1)
+    print("Round Key K2:", k2)
+
+    return k1, k2
+
+
+# Step 4: S-Box Substitution
+
+def sbox(bits, box):
+
+    row = int(bits[0] + bits[3], 2)
+    col = int(bits[1:3], 2)
+
+    return format(box[row][col], '02b')
+
+
+# Step 5: Feistel Function (Expansion, XOR and S-Box)
+
+def fk(bits, key):
+
+    left = bits[:4]
+    right = bits[4:]
+
+    # Expansion Matrix
+    expanded = permute(right, EP)
+
+    # XOR operation
+    result = xor(expanded, key)
+
+    # S-Box substitution
+    s = sbox(result[:4], S0) + sbox(result[4:], S1)
+
+    # P4 permutation
+    p4 = permute(s, P4)
+
+    # Final XOR
+    new_left = xor(left, p4)
+
+    return new_left + right
+
+
+# Step 6: Encryption
+
+def encrypt(message, k1, k2):
+
+    encrypted = ""
+
+    for ch in message:
+
+        bits = format(ord(ch), '08b')
+
+        bits = permute(bits, IP)
+
+        bits = fk(bits, k1)
+
+        bits = bits[4:] + bits[:4]
+
+        bits = fk(bits, k2)
+
+        bits = permute(bits, IP_INV)
+
+        encrypted += format(int(bits, 2), '02X')
+
+    return encrypted
+
+
+# Step 7: Decryption
+
+def decrypt(ciphertext, k1, k2):
+
+    decrypted = ""
+
+    for i in range(0, len(ciphertext), 2):
+
+        value = int(ciphertext[i:i+2], 16)
+        bits = format(value, '08b')
+
+        bits = permute(bits, IP)
+
+        bits = fk(bits, k2)
+
+        bits = bits[4:] + bits[:4]
+
+        bits = fk(bits, k1)
+
+        bits = permute(bits, IP_INV)
+
+        decrypted += chr(int(bits, 2))
+
+    return decrypted
+
+
+# Step 8: Main Program
+
+message = input("Enter your message: ")
+key = input("Enter 10-bit key: ")
+
+if len(key) != 10 or any(bit not in "01" for bit in key):
+
+    print("Invalid key! Enter exactly 10 binary digits.")
+
+elif not message:
+
+    print("Message cannot be empty.")
+
+else:
+
+    print("\nOriginal Message:", message)
+    print("Original Key:", key)
+
+    k1, k2 = generate_keys(key)
+
+    encrypted = encrypt(message, k1, k2)
+    print("\nEncrypted Message:", encrypted)
+
+    decrypted = decrypt(encrypted, k1, k2)
+    print("Decrypted Message:", decrypted)
