@@ -1,0 +1,81 @@
+
+def encryptMessage(message, key):
+    rail = [['\n' for i in range(len(message))]
+            for j in range(key)]
+
+    direction = False
+    row = 0
+
+    for col in range(len(message)):
+        rail[row][col] = message[col]
+
+        if row == 0 or row == key - 1:
+            direction = not direction
+
+        if direction:
+            row += 1
+        else:
+            row -= 1
+
+    cipherText = ''
+
+    for i in range(key):
+        for j in range(len(message)):
+            if rail[i][j] != '\n':
+                cipherText += rail[i][j]
+
+    return cipherText
+
+
+def decryptMessage(cipherText, key):
+    rail = [['\n' for i in range(len(cipherText))]
+            for j in range(key)]
+
+    direction = None
+    row = 0
+
+    for col in range(len(cipherText)):
+        rail[row][col] = '*'
+
+        if row == 0:
+            direction = True
+        elif row == key - 1:
+            direction = False
+
+        row += 1 if direction else -1
+
+    index = 0
+
+    for i in range(key):
+        for j in range(len(cipherText)):
+            if rail[i][j] == '*':
+                rail[i][j] = cipherText[index]
+                index += 1
+
+    plainText = ''
+    row = 0
+    direction = None
+
+    for col in range(len(cipherText)):
+        plainText += rail[row][col]
+
+        if row == 0:
+            direction = True
+        elif row == key - 1:
+            direction = False
+
+        row += 1 if direction else -1
+
+    return plainText
+
+print('=== Shaiju Maharjan ===')
+print('=== Rail fence Cipher ===')
+message = input("Enter your message here: ")
+key = int(input("Enter your key here: "))
+
+cipherText = encryptMessage(message, key)
+print("Encrypted Message:", cipherText)
+
+plainText = decryptMessage(cipherText, key)
+print("Decrypted Message:", plainText)
+
