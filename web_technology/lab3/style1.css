@@ -1,0 +1,53 @@
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #ead9ed;
+    text-align: center;
+}
+
+h1 {
+    color: #70456f;
+}
+
+form {
+    background-color: #987b99;
+    width: 400px;
+    margin: 20px auto;
+    padding: 25px;
+    border-radius: 10px;
+    color: white;
+    font-size: 18px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 220px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.options {
+    background-color: #ead9ed;
+    color: #302330;
+    border: 1px solid #554255;
+    border-radius: 4px;
+    padding: 10px;
+    margin-top: 8px;
+}
+
+button {
+    width: 220px;
+    padding: 10px;
+    background-color: #754b78;
+    color: white;
+    border: 1px solid #49304b;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #59365e;
+}
