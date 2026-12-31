@@ -1,0 +1,52 @@
+
+def encryptMessage(plainText, key):
+    cipherText = ''
+    key = key.upper()
+    j = 0
+
+    for letter in plainText:
+        if letter.isalpha():
+            shift = ord(key[j % len(key)]) - 65
+            if letter.isupper():
+                cipherText += chr((ord(letter) - 65 + shift) % 26 + 6
+                                  
+                                  
+                                  5)
+            else:
+                cipherText += chr((ord(letter) - 97 + shift) % 26 + 97)
+            j += 1
+        else:
+            cipherText += letter
+
+    return cipherText
+
+
+def decryptMessage(cipherText, key):
+    plainText = ''
+    key = key.upper()
+    j = 0
+
+    for letter in cipherText:
+        if letter.isalpha():
+            shift = ord(key[j % len(key)]) - 65
+            if letter.isupper():
+                plainText += chr((ord(letter) - 65 - shift) % 26 + 65)
+            else:
+                plainText += chr((ord(letter) - 97 - shift) % 26 + 97)
+            j += 1
+        else:
+            plainText += letter
+
+    return plainText
+
+print('=== Shaiju Maharjan ===')
+print('=== Vigenere Cipher ===')
+message = input("Enter your message here: ")
+key = input("Enter your key here: ")
+
+cipherText = encryptMessage(message, key)
+print("Encrypted Message:", cipherText)
+
+key2 = input("Enter the key to decrypt: ")
+plainText = decryptMessage(cipherText, key2)
+print("Decrypted Message:", plainText)
